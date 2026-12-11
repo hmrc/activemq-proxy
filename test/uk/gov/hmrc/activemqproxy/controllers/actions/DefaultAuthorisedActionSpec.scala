@@ -44,6 +44,10 @@ class DefaultAuthorisedActionSpec extends AnyWordSpec with Matchers:
     val identifiers = if withIdentifier then Seq(EnrolmentIdentifier("AgentRefNo", "agent-ref-123")) else Seq.empty
     Enrolments(Set(Enrolment("HMCE-VAT-AGNT", identifiers, if activated then "Activated" else "NotYetActivated")))
 
+  private def novaOgdAgentEnrolments(activated: Boolean = true, withIdentifier: Boolean = true): Enrolments =
+    val identifiers = if withIdentifier then Seq(EnrolmentIdentifier("VATAgentRefNo", "agent-ref-123")) else Seq.empty
+    Enrolments(Set(Enrolment("HMRC-NOVRN-AGNT", identifiers, if activated then "Activated" else "NotYetActivated")))
+
   /** Returns whatever `result` is configured, standing in for the auth service call. */
   private class FakeAuthConnector(result: Future[Any]) extends AuthConnector:
     override def authorise[A](predicate: Predicate, retrieval: Retrieval[A])(implicit
@@ -70,7 +74,20 @@ class DefaultAuthorisedActionSpec extends AnyWordSpec with Matchers:
       status(result)          shouldBe OK
       contentAsString(result) shouldBe "published"
 
-    "return 403 for an Agent with neither enrolment" in:
+    "allow an Agent with an active HMRC-NOVRN-AGNT enrolment" in:
+      val result = invoke(retrieved(Some(AffinityGroup.Agent), novaOgdAgentEnrolments()))
+      status(result)          shouldBe OK
+      contentAsString(result) shouldBe "published"
+
+    "return 403 for an Agent whose HMRC-NOVRN-AGNT enrolment is not activated and has no other supported enrolment" in:
+      val result = invoke(retrieved(Some(AffinityGroup.Agent), novaOgdAgentEnrolments(activated = false)))
+      status(result) shouldBe FORBIDDEN
+
+    "return 403 for an Agent whose HMRC-NOVRN-AGNT enrolment has no VATAgentRefNo identifier and has no other supported enrolment" in:
+      val result = invoke(retrieved(Some(AffinityGroup.Agent), novaOgdAgentEnrolments(withIdentifier = false)))
+      status(result) shouldBe FORBIDDEN
+
+    "return 403 for an Agent with no supported enrolment" in:
       val result = invoke(retrieved(Some(AffinityGroup.Agent), Enrolments(Set.empty)))
       status(result) shouldBe FORBIDDEN
 
