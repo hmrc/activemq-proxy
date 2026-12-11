@@ -80,9 +80,13 @@ object AuthorisedAction:
   private val NovaVatAgentEnrolmentKey = "HMCE-VAT-AGNT"
   private val NovaVatAgentIdentifierKey = "AgentRefNo"
 
+  private val NovaOgdAgentEnrolmentKey = "HMRC-NOVRN-AGNT"
+  private val NovaOgdAgentIdentifierKey = "VATAgentRefNo"
+
   private[actions] val supportedAgentEnrolments: Seq[AgentEnrolment] = Seq(
     AgentEnrolment(MgdAgentEnrolmentKey, MgdAgentIdentifierKey),
-    AgentEnrolment(NovaVatAgentEnrolmentKey, NovaVatAgentIdentifierKey)
+    AgentEnrolment(NovaVatAgentEnrolmentKey, NovaVatAgentIdentifierKey),
+    AgentEnrolment(NovaOgdAgentEnrolmentKey, NovaOgdAgentIdentifierKey)
   )
 
   private[actions] def supportedEnrolmentKeys: String = supportedAgentEnrolments.map(_.enrolmentKey).mkString(", ")
